@@ -31,6 +31,7 @@ section{display:none}section.on{display:block}
 .side button{text-align:left;border:0;background:none;color:var(--ink);padding:9px 12px;border-radius:9px;font:inherit;cursor:pointer}
 .side button.on{background:var(--pri2);color:var(--pri);font-weight:700}
 .eq{font-family:Cambria,Georgia,serif;font-style:italic;background:var(--pri2);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto}
+.sym{margin:8px 0 14px;font-size:14px}.sym caption{text-align:left;font-weight:700;color:var(--pri);padding:4px 0 6px}.sym td{white-space:normal}.sym td:first-child{font-family:Cambria,Georgia,serif;font-style:italic;font-weight:700;width:70px}.sym td:last-child{color:var(--mute);width:120px}
 .tip{background:#fff8e1;color:#5c4400;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
@@ -91,7 +92,7 @@ pre{background:#14233b;color:#d7e6ff;border-radius:10px;padding:14px;overflow-x:
       <b style="display:block;margin-top:14px">Pemilihan fluida</b>
       <div id="fluids"></div>
       <button class="btn ghost" id="addF">+ Tambah fluida kustom</button>
-      <button class="btn run" id="run">▶ Jalankan eksperimen</button>
+      <button class="btn run" id="run">▶️ Jalankan eksperimen</button>
       <button class="btn ghost" id="reset">↺ Reset</button>
       <p id="msg" role="alert" style="color:var(--red);font-size:13px"></p>
     </div>
@@ -109,35 +110,34 @@ pre{background:#14233b;color:#d7e6ff;border-radius:10px;padding:14px;overflow-x:
 
 <section id="komputasi">
   <div class="layout">
-    <div class="card side"><button class="on">Model matematis</button><button>Algoritma perhitungan</button><button>Analisis parameter</button><button>Analisis sensitivitas</button><button>Validasi hasil</button></div>
+    <div class="card side" id="ktabs"><b style="padding:4px 12px">Analisis komputasi</b><button class="on" data-k="k1">Model matematis</button><button data-k="k2">Algoritma perhitungan</button><button data-k="k3">Analisis parameter</button><button data-k="k4">Analisis sensitivitas</button><button data-k="k5">Validasi hasil</button></div>
     <div>
-      <div class="grid2">
-        <div class="card"><h3 style="margin-top:0">1. Model fisika</h3>
-          <b>Kontinuitas</b><div class="eq">A₁v₁ = A₂v₂</div>
-          <b>Bernoulli</b><div class="eq">P₁ + ½ρv₁² = P₂ + ½ρv₂²</div>
-          <b>Manometer diferensial</b><div class="eq">ΔP = (ρₘ − ρ) g Δh</div>
-          <b>Reynolds</b><div class="eq">Re = ρ v D / μ</div></div>
-        <div class="card"><h3 style="margin-top:0">2. Alur komputasi</h3>
-          <div class="eq" style="font-style:normal">Input (D₁, D₂, Q, μ, ρ, ρₘ)</div>
-          <div class="eq" style="font-style:normal">Hitung A₁, A₂, v₁, v₂</div>
-          <div class="eq" style="font-style:normal">Hitung ΔP, Re, Δh</div>
-          <div class="eq" style="font-style:normal">Output (tabel, grafik, visualisasi)</div></div>
-      </div>
-      <div class="grid2" style="margin-top:18px">
-        <div class="card"><h3 style="margin-top:0">3. Analisis sensitivitas</h3><div class="tw"><table>
-          <tr><th>Parameter</th><th>Rentang</th><th>Pengaruh terhadap ΔP</th></tr>
-          <tr><td>D₂</td><td>0,8–3,2 cm</td><td>Makin kecil D₂, ΔP meningkat</td></tr>
-          <tr><td>Q</td><td>5–30 L/menit</td><td>ΔP meningkat sebanding Q²</td></tr>
-          <tr><td>ρ</td><td>800–1260 kg/m³</td><td>ΔP meningkat linear terhadap ρ</td></tr>
-          <tr><td>μ</td><td>0,5–2,0 Pa·s</td><td>Memengaruhi Re (rezim aliran)</td></tr></table></div></div>
-        <div class="card"><h3 style="margin-top:0">4. Cuplikan algoritma</h3><pre>A1 = pi * D1**2 / 4
+      <div class="card" id="k1"><h3 style="margin-top:0">Model matematis</h3>
+        <b>Kontinuitas</b><div class="eq">A₁v₁ = A₂v₂ = Q</div>
+        <b>Bernoulli</b><div class="eq">P₁ + ½ρv₁² = P₂ + ½ρv₂²</div>
+        <b>Manometer diferensial</b><div class="eq">ΔP = (ρₘ − ρ) g Δh</div>
+        <b>Reynolds</b><div class="eq">Re = ρ v D / μ</div>
+        <div class="tip">💡 Asumsi: fluida tak termampatkan, aliran tunak, tanpa gesekan (ideal), pipa horizontal.</div></div>
+      <div class="card" id="k2" hidden><h3 style="margin-top:0">Algoritma perhitungan</h3>
+        <div class="eq" style="font-style:normal">1. Input (D₁, D₂, Q, ρ, μ, ρₘ)</div>
+        <div class="eq" style="font-style:normal">2. Hitung A₁, A₂ lalu v₁ = Q/A₁ dan v₂ = Q/A₂</div>
+        <div class="eq" style="font-style:normal">3. Hitung ΔP, Δh, Re₁ dan Re₂</div>
+        <div class="eq" style="font-style:normal">4. Output (tabel, grafik, visualisasi)</div>
+        <h4>Cuplikan algoritma</h4><pre>A1 = pi * D1**2 / 4
 A2 = pi * D2**2 / 4
 v1 = Q / A1
 v2 = Q / A2
 dP = 0.5 * rho * (v2**2 - v1**2)
 dh = dP / ((rhom - rho) * g)
 Re = rho * v1 * D1 / mu</pre></div>
-      </div>
+      <div class="card" id="k3" hidden><h3 style="margin-top:0">Analisis parameter</h3><p style="color:var(--mute)">Pengaruh debit Q terhadap hasil, memakai D₁, D₂ dan fluida pertama dari menu Eksperimen.</p><div class="tw" id="kparam"></div><div class="tip" id="kparamNote"></div></div>
+      <div class="card" id="k4" hidden><h3 style="margin-top:0">Analisis sensitivitas</h3><div class="tw"><table>
+          <tr><th>Parameter</th><th>Rentang</th><th>Pengaruh terhadap ΔP</th></tr>
+          <tr><td>D₂</td><td>0,8–3,2 cm</td><td>Makin kecil D₂, ΔP meningkat tajam</td></tr>
+          <tr><td>Q</td><td>5–30 L/menit</td><td>ΔP meningkat sebanding Q²</td></tr>
+          <tr><td>ρ</td><td>870–1260 kg/m³</td><td>ΔP meningkat linear terhadap ρ</td></tr>
+          <tr><td>μ</td><td>0,001–1,0 Pa·s</td><td>Tidak mengubah ΔP ideal, tetapi menentukan Re (rezim aliran)</td></tr></table></div></div>
+      <div class="card" id="k5" hidden><h3 style="margin-top:0">Validasi hasil</h3><p style="color:var(--mute)">Pemeriksaan konsistensi untuk nilai input saat ini di menu Eksperimen.</p><div class="tw" id="kval"></div></div>
     </div>
   </div>
 </section>
@@ -212,18 +212,54 @@ function plot(id,xs,ys,col,yl){
 function go(p){$$('section').forEach(s=>s.classList.toggle('on',s.id==p));
   $$('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.p==p||(p=='belajar'&&b.dataset.p=='belajar'));b.dataset.p=b.dataset.p});
   $$('nav button').forEach(b=>b.classList.toggle('on',({beranda:'beranda',belajar:'belajar',eksperimen:'eksperimen',komputasi:'komputasi'})[p]==b.dataset.p));
-  if(p=='eksperimen')run();scrollTo(0,0)}
+  if(p=='eksperimen')run();if(p=='komputasi')renderK();scrollTo(0,0)}
 $$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 $$('#etabs button').forEach(b=>b.onclick=()=>{$$('#etabs button').forEach(x=>x.classList.toggle('on',x==b));['t1','t2','t3','t4'].forEach(t=>$('#'+t).hidden=t!=b.dataset.t);run()});
+/* Analisis komputasi */
+function kInputs(){let{D1,D2,Q}=inputs();if(!(D1>0&&D2>0&&Q>0&&D2<D1)){D1=4;D2=2;Q=10}return{D1,D2,Q,f:fluids.find(f=>f.on)||fluids[0]}}
+function renderK(){
+  const{D1,D2,Q,f}=kInputs(),qs=[5,10,15,20,25,30],r0=calc(D1,D2,qs[0],f);
+  $('#kparam').innerHTML=`<table><tr><th>Q (L/menit)</th><th>v₂ (m/s)</th><th>ΔP (Pa)</th><th>ΔP / ΔP(Q=5)</th><th>(Q/5)²</th><th>Rezim</th></tr>${qs.map(q=>{const r=calc(D1,D2,q,f);return`<tr><td>${q}</td><td>${fmt(r.v2)}</td><td>${fmt(r.dP,1)}</td><td>${fmt(r.dP/r0.dP,2)}</td><td>${fmt((q/5)**2,2)}</td><td>${chip(r.reg)}</td></tr>`}).join('')}</table>`;
+  $('#kparamNote').innerHTML=`💡 Fluida: <b>${f.n}</b>, D₁ = ${fmt(D1,1)} cm, D₂ = ${fmt(D2,1)} cm. Kolom ΔP/ΔP(Q=5) sama dengan (Q/5)², membuktikan ΔP ∝ Q².`;
+  const r=calc(D1,D2,Q,f),q=Q/60000,A1=Math.PI*(D1/100)**2/4,A2=Math.PI*(D2/100)**2/4;
+  const dP2=(13600-f.rho)*G*(r.dh/100),Qb=A2*Math.sqrt(2*r.dP/(f.rho*(1-(A2/A1)**2)));
+  const rel=(a,b)=>Math.abs(a-b)/Math.abs(b)*100,ok=e=>e<1e-6?'<span class="chip l">Lolos</span>':'<span class="chip t">Cek</span>';
+  const rows=[['Kontinuitas','A₁v₁ = A₂v₂ = Q',`${fmt(A1*r.v1*1e3,4)} = ${fmt(A2*r.v2*1e3,4)} L/s`,rel(A1*r.v1,A2*r.v2)],
+    ['Bernoulli','P₁ − P₂ = ½ρ(v₂² − v₁²)',`ΔP = ${fmt(r.dP,1)} Pa`,rel(r.dP,0.5*f.rho*(r.v2**2-r.v1**2))],
+    ['Manometer','(ρₘ − ρ) g Δh = ΔP',`${fmt(dP2,1)} = ${fmt(r.dP,1)} Pa`,rel(dP2,r.dP)],
+    ['Rumus venturimeter','Q dihitung ulang dari ΔP',`${fmt(Qb*60000,3)} = ${fmt(Q,3)} L/menit`,rel(Qb,q)]];
+  $('#kval').innerHTML=`<table><tr><th>Uji</th><th>Persamaan</th><th>Hasil</th><th>Galat relatif</th><th>Status</th></tr>${rows.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[1]}</td><td>${x[2]}</td><td>${x[3].toExponential(1)} %</td><td>${ok(x[3])}</td></tr>`).join('')}</table><div class="tip">💡 Galat mendekati nol (hanya pembulatan komputer) berarti model dan kode konsisten. Fluida: <b>${f.n}</b>.</div>`;
+}
+$$('#ktabs button').forEach(b=>b.onclick=()=>{$$('#ktabs button').forEach(x=>x.classList.toggle('on',x==b));['k1','k2','k3','k4','k5'].forEach(k=>$('#'+k).hidden=k!=b.dataset.k);renderK()});
 /* Materi */
+/* Tabel keterangan simbol: [simbol, arti, satuan] */
+const sym=rows=>`<div class="tw"><table class="sym"><caption>Keterangan simbol</caption><tr><th>Simbol</th><th>Arti</th><th>Satuan</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
+const S={
+  A1:['A₁','Luas penampang pipa di inlet, A₁ = πD₁²/4','m²'],
+  A2:['A₂','Luas penampang pipa di throat (bagian sempit), A₂ = πD₂²/4','m²'],
+  v1:['v₁','Kecepatan fluida di inlet','m/s'],
+  v2:['v₂','Kecepatan fluida di throat','m/s'],
+  Q:['Q','Debit aliran (volume fluida per satuan waktu). Di eksperimen diisi dalam L/menit, 1 L/menit = 1/60.000 m³/s','m³/s'],
+  P1:['P₁','Tekanan fluida di inlet','Pa (N/m²)'],
+  P2:['P₂','Tekanan fluida di throat','Pa (N/m²)'],
+  dP:['ΔP','Selisih tekanan, ΔP = P₁ − P₂','Pa'],
+  rho:['ρ','Massa jenis fluida yang mengalir','kg/m³'],
+  rhom:['ρₘ','Massa jenis cairan manometer (merkuri = 13.600)','kg/m³'],
+  g:['g','Percepatan gravitasi (9,81)','m/s²'],
+  dh:['Δh','Selisih tinggi cairan pada kedua kaki manometer','m'],
+  Re:['Re','Bilangan Reynolds','tanpa satuan'],
+  v:['v','Kecepatan rata-rata fluida pada penampang yang ditinjau','m/s'],
+  D:['D','Diameter dalam pipa pada penampang yang ditinjau','m'],
+  mu:['μ','Viskositas dinamik fluida (kekentalan)','Pa·s']
+};
 const topics=[
-['Pendahuluan','<p>Venturimeter mengukur debit aliran fluida berdasarkan perubahan kecepatan dan tekanan akibat penyempitan penampang pipa.</p><div class="tip">💡 <b>Inti konsep:</b> penyempitan penampang (A₂ &lt; A₁) membuat kecepatan fluida naik (v₂ &gt; v₁) dan tekanan turun (P₂ &lt; P₁).</div>'],
-['Persamaan kontinuitas','<p>Untuk fluida tak termampatkan, debit di setiap penampang sama.</p><div class="eq">A₁v₁ = A₂v₂ = Q</div><p>Penampang yang menyempit membuat fluida mengalir lebih cepat.</p>'],
-['Persamaan Bernoulli','<p>Energi per satuan volume sepanjang garis arus bersifat tetap pada aliran ideal.</p><div class="eq">P₁ + ½ρv₁² = P₂ + ½ρv₂²</div><p>Dari sini, ΔP = ½ρ(v₂² − v₁²).</p>'],
-['Bilangan Reynolds','<p>Perbandingan gaya inersia dan gaya viskos yang menentukan rezim aliran.</p><div class="eq">Re = ρvD / μ</div><p>Re &lt; 2300 laminar, 2300–4000 transisi, &gt; 4000 turbulen.</p>'],
-['Manometer diferensial','<p>Selisih tinggi cairan manometer (merkuri, ρₘ = 13.600 kg/m³) menunjukkan beda tekanan.</p><div class="eq">ΔP = (ρₘ − ρ) g Δh</div>'],
-['Venturimeter','<p>Debit dihitung dari beda tekanan antara inlet dan throat.</p><div class="eq">Q = A₂ √( 2ΔP / ρ(1 − (A₂/A₁)²) )</div>'],
-['Rangkuman','<p>Penyempitan → kecepatan naik → tekanan turun → Δh pada manometer terbaca. Coba sendiri di <b>Eksperimen</b>.</p>']];
+['Pendahuluan','<p>Venturimeter mengukur debit aliran fluida berdasarkan perubahan kecepatan dan tekanan akibat penyempitan penampang pipa.</p><div class="tip">💡 <b>Inti konsep:</b> penyempitan penampang (A₂ &lt; A₁) membuat kecepatan fluida naik (v₂ &gt; v₁) dan tekanan turun (P₂ &lt; P₁).</div>'+sym([S.A1,S.A2,S.v1,S.v2,S.P1,S.P2])],
+['Persamaan kontinuitas','<p>Untuk fluida tak termampatkan, debit di setiap penampang sama.</p><div class="eq">A₁v₁ = A₂v₂ = Q</div>'+sym([S.A1,S.A2,S.v1,S.v2,S.Q])+'<p>Penampang yang menyempit membuat fluida mengalir lebih cepat.</p>'],
+['Persamaan Bernoulli','<p>Energi per satuan volume sepanjang garis arus bersifat tetap pada aliran ideal.</p><div class="eq">P₁ + ½ρv₁² = P₂ + ½ρv₂²</div>'+sym([S.P1,S.P2,S.rho,S.v1,S.v2])+'<p>Dari sini, ΔP = ½ρ(v₂² − v₁²), dengan ΔP = P₁ − P₂ (Pa).</p>'],
+['Bilangan Reynolds','<p>Perbandingan gaya inersia dan gaya viskos yang menentukan rezim aliran.</p><div class="eq">Re = ρvD / μ</div>'+sym([S.Re,S.rho,S.v,S.D,S.mu])+'<p>Re &lt; 2300 laminar, 2300–4000 transisi, &gt; 4000 turbulen.</p>'],
+['Manometer diferensial','<p>Selisih tinggi cairan manometer (merkuri, ρₘ = 13.600 kg/m³) menunjukkan beda tekanan.</p><div class="eq">ΔP = (ρₘ − ρ) g Δh</div>'+sym([S.dP,S.rhom,S.rho,S.g,S.dh])],
+['Venturimeter','<p>Debit dihitung dari beda tekanan antara inlet dan throat.</p><div class="eq">Q = A₂ √( 2ΔP / ρ(1 − (A₂/A₁)²) )</div>'+sym([S.Q,S.A1,S.A2,S.dP,S.rho])],
+['Rangkuman','<p>Penyempitan → kecepatan naik → tekanan turun → Δh pada manometer terbaca. Coba sendiri di <b>Eksperimen</b>.</p>'+sym([S.A1,S.A2,S.v1,S.v2,S.Q,S.P1,S.P2,S.dP,S.rho,S.rhom,S.g,S.dh,S.Re,S.mu])]];
 let ti=0;
 function renderTopic(){
   $('#topics').innerHTML='<b style="padding:4px 12px">Materi pembelajaran</b>'+topics.map((t,i)=>`<button class="${i==ti?'on':''}" data-i="${i}">${t[0]}</button>`).join('');

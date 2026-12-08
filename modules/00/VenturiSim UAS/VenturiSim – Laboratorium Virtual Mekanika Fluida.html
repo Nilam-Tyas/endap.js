@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>VenturiSim – Laboratorium Virtual Mekanika Fluida</title>
+<meta name="claude:search" content="Simulasi interaktif pipa Venturi berbahasa Indonesia. Pengguna mempelajari konsep, mengubah diameter, debit dan jenis fluida, lalu melihat kecepatan, selisih tekanan, Reynolds dan manometer. Tampilan biru-putih seperti laboratorium virtual.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef3fa;--card:#fff;--ink:#14233b;--mute:#5d6b82;--line:#d9e2ef;--pri:#2563d9;--pri2:#e8f0fe;--grn:#1f9d6b;--vio:#6a4fd1;--red:#d8434f;--pipe:#a9d1ff;--liq:#f2a7b3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1626;--card:#16223a;--ink:#e8eefb;--mute:#9aabc7;--line:#26365a;--pri2:#1b2c52;--pipe:#35639e;--liq:#8e4a58}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.logo{font-weight:800;font-size:18px;line-height:1.1}.logo small{display:block;font-weight:500;font-size:11px;color:var(--mute)}
+nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button,.tabs button{border:0;background:none;color:var(--ink);padding:8px 14px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer}
+nav button.on{background:var(--pri);color:#fff}nav button[data-p=eksperimen].on{background:var(--grn)}nav button[data-p=komputasi].on{background:var(--vio)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:20px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.hero{background:linear-gradient(120deg,#0d2c5c,#2563d9 70%,#7cc4ff);color:#fff;border-radius:18px;padding:36px 28px;margin-bottom:18px}
+.hero h1{margin:0;font-size:40px}.hero p{max-width:420px;opacity:.92}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mode{display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-bottom:12px;cursor:pointer;color:var(--ink);font:inherit}
+.mode i{font-style:normal;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:20px;flex:none}
+.mode b{display:block;font-size:16px}.mode span{color:var(--mute);font-size:13px}
+.layout{display:grid;grid-template-columns:210px 1fr;gap:18px}
+.side{display:flex;flex-direction:column;gap:4px}
+.side button{text-align:left;border:0;background:none;color:var(--ink);padding:9px 12px;border-radius:9px;font:inherit;cursor:pointer}
+.side button.on{background:var(--pri2);color:var(--pri);font-weight:700}
+.eq{font-family:Cambria,Georgia,serif;font-style:italic;background:var(--pri2);border-radius:8px;padding:8px 12px;margin:6px 0;overflow-x:auto}
+.tip{background:#fff8e1;color:#5c4400;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.fl{display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--ink);font-size:14px;margin:0}
+.btn{width:100%;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+.run{background:var(--grn);color:#fff}.ghost{background:var(--pri2);color:var(--pri)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button.on{background:var(--pri);color:#fff}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{background:var(--pri2);font-weight:700}
+.chip{padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px}
+.t{background:#fde2e4;color:#a1232f}.l{background:#d9f5e8;color:#136b49}.tr{background:#fff0c9;color:#7a5600}
+svg text{fill:var(--ink);font:12px "Segoe UI",sans-serif}
+canvas{width:100%;height:220px;display:block}
+.flash{animation:fl .8s}@keyframes fl{from{background:#bff0d8}to{background:transparent}}
+pre{background:#14233b;color:#d7e6ff;border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.6 Consolas,monospace;margin:0}
+.kpi{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}.kpi div{background:var(--pri2);border-radius:10px;padding:8px 14px}.kpi b{display:block;font-size:18px}
+@media(max-width:760px){.grid2,.layout{grid-template-columns:1fr}.hero h1{font-size:30px}nav{margin-left:0}.side{flex-direction:row;overflow-x:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">VenturiSim<small>Laboratorium Virtual Mekanika Fluida</small></div>
+  <nav>
+    <button data-p="beranda" class="on">Beranda</button>
+    <button data-p="belajar">Pembelajaran</button>
+    <button data-p="eksperimen">Eksperimen</button>
+    <button data-p="komputasi">Analisis Komputasi</button>
+  </nav>
+</header>
+<main>
+
+<section id="beranda" class="on">
+  <div class="hero"><h1>VenturiSim</h1><b>Laboratorium Virtual Mekanika Fluida</b>
+  <p>Aplikasi interaktif untuk mempelajari, mensimulasikan, dan menganalisis fenomena aliran fluida pada pipa Venturi dengan pendekatan komputasi.</p></div>
+  <h2>Pilih mode penggunaan</h2>
+  <button class="card mode" data-go="belajar"><i style="background:var(--pri)">📖</i><div><b>Learning Mode</b><span>Pelajari konsep, persamaan, dan fenomena aliran dengan panduan.</span></div></button>
+  <button class="card mode" data-go="eksperimen"><i style="background:var(--grn)">⚗</i><div><b>Experiment Mode</b><span>Ubah parameter, uji hipotesis, dan bandingkan hasil.</span></div></button>
+  <button class="card mode" data-go="komputasi"><i style="background:var(--vio)">&lt;/&gt;</i><div><b>Computational Analysis</b><span>Tinjau model matematis, algoritma perhitungan, dan analisis hasil.</span></div></button>
+</section>
+
+<section id="belajar">
+  <div class="layout">
+    <div class="card side" id="topics"></div>
+    <div class="card" id="topicBody"></div>
+  </div>
+</section>
+
+<section id="eksperimen">
+  <div class="layout" style="grid-template-columns:270px 1fr">
+    <div class="card">
+      <h3 style="margin-top:0">Pengaturan eksperimen</h3>
+      <b>Geometri pipa</b>
+      <label for="d1">Diameter inlet, D₁ (cm)</label><input id="d1" type="number" value="4" min="1" max="20" step="0.1">
+      <label for="d2">Diameter throat, D₂ (cm)</label><input id="d2" type="number" value="2" min="0.5" max="19" step="0.1">
+      <b style="display:block;margin-top:14px">Kondisi aliran</b>
+      <label for="q">Debit, Q (L/menit)</label><input id="q" type="number" value="10" min="0.5" max="200" step="0.5">
+      <b style="display:block;margin-top:14px">Pemilihan fluida</b>
+      <div id="fluids"></div>
+      <button class="btn ghost" id="addF">+ Tambah fluida kustom</button>
+      <button class="btn run" id="run">▶ Jalankan eksperimen</button>
+      <button class="btn ghost" id="reset">↺ Reset</button>
+      <p id="msg" role="alert" style="color:var(--red);font-size:13px"></p>
+    </div>
+    <div class="card">
+      <div class="tabs" id="etabs">
+        <button class="on" data-t="t1">Hasil eksperimen</button><button data-t="t2">Tabel data</button><button data-t="t3">Grafik</button><button data-t="t4">Perbandingan</button>
+      </div>
+      <div id="t1"><div id="diagram"></div><h4>Hasil perhitungan</h4><div class="tw" id="res"></div></div>
+      <div id="t2" hidden><p style="color:var(--mute)">Variasi D₂ pada fluida terpilih pertama.</p><div class="tw" id="sweep"></div></div>
+      <div id="t3" hidden><div class="grid2"><div><b>Kecepatan throat v₂ vs D₂</b><canvas id="c1"></canvas></div><div><b>Perubahan ΔP vs D₂</b><canvas id="c2"></canvas></div></div></div>
+      <div id="t4" hidden><div class="tw" id="cmp"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="komputasi">
+  <div class="layout">
+    <div class="card side"><button class="on">Model matematis</button><button>Algoritma perhitungan</button><button>Analisis parameter</button><button>Analisis sensitivitas</button><button>Validasi hasil</button></div>
+    <div>
+      <div class="grid2">
+        <div class="card"><h3 style="margin-top:0">1. Model fisika</h3>
+          <b>Kontinuitas</b><div class="eq">A₁v₁ = A₂v₂</div>
+          <b>Bernoulli</b><div class="eq">P₁ + ½ρv₁² = P₂ + ½ρv₂²</div>
+          <b>Manometer diferensial</b><div class="eq">ΔP = (ρₘ − ρ) g Δh</div>
+          <b>Reynolds</b><div class="eq">Re = ρ v D / μ</div></div>
+        <div class="card"><h3 style="margin-top:0">2. Alur komputasi</h3>
+          <div class="eq" style="font-style:normal">Input (D₁, D₂, Q, μ, ρ, ρₘ)</div>
+          <div class="eq" style="font-style:normal">Hitung A₁, A₂, v₁, v₂</div>
+          <div class="eq" style="font-style:normal">Hitung ΔP, Re, Δh</div>
+          <div class="eq" style="font-style:normal">Output (tabel, grafik, visualisasi)</div></div>
+      </div>
+      <div class="grid2" style="margin-top:18px">
+        <div class="card"><h3 style="margin-top:0">3. Analisis sensitivitas</h3><div class="tw"><table>
+          <tr><th>Parameter</th><th>Rentang</th><th>Pengaruh terhadap ΔP</th></tr>
+          <tr><td>D₂</td><td>0,8–3,2 cm</td><td>Makin kecil D₂, ΔP meningkat</td></tr>
+          <tr><td>Q</td><td>5–30 L/menit</td><td>ΔP meningkat sebanding Q²</td></tr>
+          <tr><td>ρ</td><td>800–1260 kg/m³</td><td>ΔP meningkat linear terhadap ρ</td></tr>
+          <tr><td>μ</td><td>0,5–2,0 Pa·s</td><td>Memengaruhi Re (rezim aliran)</td></tr></table></div></div>
+        <div class="card"><h3 style="margin-top:0">4. Cuplikan algoritma</h3><pre>A1 = pi * D1**2 / 4
+A2 = pi * D2**2 / 4
+v1 = Q / A1
+v2 = Q / A2
+dP = 0.5 * rho * (v2**2 - v1**2)
+dh = dP / ((rhom - rho) * g)
+Re = rho * v1 * D1 / mu</pre></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const G=9.81,RHOM=13600;
+let fluids=[{n:'Air',rho:1000,mu:1e-3,c:'#6ec1ff',on:true},{n:'Minyak',rho:870,mu:0.10,c:'#f2c14e',on:false},{n:'Gliserin',rho:1260,mu:1.0,c:'#b8e6c9',on:false}];
+function calc(D1,D2,Qlm,f){
+  const Q=Qlm/1000/60,A1=Math.PI*(D1/100)**2/4,A2=Math.PI*(D2/100)**2/4,v1=Q/A1,v2=Q/A2;
+  const dP=0.5*f.rho*(v2*v2-v1*v1),dh=dP/((RHOM-f.rho)*G)*100,Re1=f.rho*v1*D1/100/f.mu,Re2=f.rho*v2*D2/100/f.mu;
+  return{v1,v2,dP,dh,Re1,Re2,reg:Re1<2300?'Laminar':Re1<4000?'Transisi':'Turbulen'};
+}
+const fmt=(x,d=3)=>x>=1e4||(x>0&&x<1e-2)?x.toExponential(2).replace('e+','×10^').replace('e','×10^'):(+x.toFixed(d)).toString().replace('.',',');
+const chip=r=>`<span class="chip ${r=='Turbulen'?'t':r=='Laminar'?'l':'tr'}">${r}</span>`;
+function inputs(){return{D1:+$('#d1').value,D2:+$('#d2').value,Q:+$('#q').value}}
+function valid(){const{D1,D2,Q}=inputs(),m=$('#msg');m.textContent='';
+  if(!(D1>0&&D2>0&&Q>0)){m.textContent='Isi semua nilai dengan angka lebih dari 0.';return false}
+  if(D2>=D1){m.textContent='Diameter throat (D₂) harus lebih kecil dari diameter inlet (D₁).';return false}return true}
+function renderFluids(){
+  $('#fluids').innerHTML=fluids.map((f,i)=>`<label class="fl"><input type="checkbox" data-i="${i}" ${f.on?'checked':''}><span style="width:12px;height:12px;border-radius:50%;background:${f.c||'#6ec1ff'};flex:none"></span><span><b>${f.n}</b><br><small style="color:var(--mute)">ρ = ${f.rho} kg/m³, μ = ${fmt(f.mu)} Pa·s</small></span></label>`).join('');
+  $$('#fluids input').forEach(c=>c.onchange=()=>{fluids[c.dataset.i].on=c.checked;run()});
+}
+function pipeSVG(D1,D2,r,f){
+  const h1=60,h2=Math.max(14,h1*D2/D1),cy=90,col=f.c||'#6ec1ff';
+  const d=Math.min(50,Math.max(4,r.dh*8)),yL=200+d/2,yR=200-d/2;
+  const t=[230/r.v1,80/r.v2,230/r.v1],T=t[0]+t[1]+t[2],k1=(t[0]/T).toFixed(3),k2=((t[0]+t[1])/T).toFixed(3);
+  const dur=Math.min(14,Math.max(2,6/(r.v1+0.3)));
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dots='';
+  if(!calm)for(const y of[-10,0,10])for(let i=0;i<4;i++)dots+=`<circle r="3.5" cy="${cy+y}" fill="#fff" fill-opacity=".85"><animate attributeName="cx" values="45;275;355;575" keyTimes="0;${k1};${k2};1" dur="${dur}s" begin="-${(i*dur/4+(y+10)*dur/80).toFixed(2)}s" repeatCount="indefinite"/></circle>`;
+  const tube=`M110 ${cy+h1} V250 H310 V${cy+h2}`;
+  return`<svg viewBox="0 0 620 270" width="100%" role="img" aria-label="Diagram pipa Venturi dengan manometer">
+  <polygon points="40,${cy-h1} 190,${cy-h1} 270,${cy-h2} 350,${cy-h2} 430,${cy-h1} 580,${cy-h1} 580,${cy+h1} 430,${cy+h1} 350,${cy+h2} 270,${cy+h2} 190,${cy+h1} 40,${cy+h1}" fill="${col}" fill-opacity=".85" stroke="#2563d9" stroke-width="2"/>${dots}
+  <text x="45" y="20">Inlet (A₁, v₁, P₁)</text><text x="255" y="20">Throat (A₂, v₂, P₂)</text><text x="470" y="20">Outlet</text>
+  <path d="${tube}" fill="none" stroke="#7b8798" stroke-width="12" stroke-linejoin="round"/>
+  <path d="${tube}" fill="none" stroke="var(--card)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M110 ${cy+h1} V${yL}" fill="none" stroke="${col}" stroke-width="7"/><path d="M310 ${cy+h2} V${yR}" fill="none" stroke="${col}" stroke-width="7"/>
+  <path d="M110 ${yL} V250 H310 V${yR}" fill="none" stroke="#9aa5b1" stroke-width="7" stroke-linejoin="round"/>
+  <g stroke="var(--mute)" stroke-dasharray="3 3"><line x1="110" y1="${yL}" x2="350" y2="${yL}"/><line x1="310" y1="${yR}" x2="350" y2="${yR}"/></g>
+  <line x1="346" y1="${yR}" x2="346" y2="${yL}" stroke="var(--red)" stroke-width="2"/>
+  <text x="354" y="204">Δh = ${fmt(r.dh,2)} cm</text>
+  <text x="450" y="175">Fluida: ${f.n}</text><text x="450" y="195">v₁ = ${fmt(r.v1)} m/s</text><text x="450" y="215">v₂ = ${fmt(r.v2)} m/s</text><text x="450" y="235">ΔP = ${fmt(r.dP,1)} Pa</text></svg>`;
+}
+function run(flash){
+  if(!valid())return;const{D1,D2,Q}=inputs(),sel=fluids.filter(f=>f.on);
+  if(!sel.length){$('#res').innerHTML='<p>Pilih minimal satu fluida.</p>';return}
+  const r0=calc(D1,D2,Q,sel[0]);$('#diagram').innerHTML=pipeSVG(D1,D2,r0,sel[0]);
+  const row=(f)=>{const r=calc(D1,D2,Q,f);return`<tr><td><b>${f.n}</b></td><td>${fmt(r.v1)}</td><td>${fmt(r.v2)}</td><td>${fmt(r.dP,1)}</td><td>${fmt(r.Re1,0)}</td><td>${fmt(r.Re2,0)}</td><td>${fmt(r.dh,2)}</td><td>${chip(r.reg)}</td></tr>`};
+  const head='<tr><th>Fluida</th><th>v₁ (m/s)</th><th>v₂ (m/s)</th><th>ΔP (Pa)</th><th>Re₁</th><th>Re₂</th><th>Δh (cm)</th><th>Rezim</th></tr>';
+  $('#res').innerHTML=`<table>${head}${sel.slice(0,1).map(row).join('')}</table>`;
+  $('#cmp').innerHTML=`<table>${head}${sel.map(row).join('')}</table>`;
+  const ds=[];for(let d=0.8;d<=3.21&&d<D1;d+=0.4)ds.push(+d.toFixed(1));
+  $('#sweep').innerHTML=`<table><tr><th>D₂ (cm)</th><th>v₂ (m/s)</th><th>ΔP (Pa)</th><th>Δh (cm)</th></tr>${ds.map(d=>{const r=calc(D1,d,Q,sel[0]);return`<tr><td>${d}</td><td>${fmt(r.v2)}</td><td>${fmt(r.dP,1)}</td><td>${fmt(r.dh,2)}</td></tr>`}).join('')}</table>`;
+  plot('c1',ds,ds.map(d=>calc(D1,d,Q,sel[0]).v2),'#7a4fd1','v₂ (m/s)');
+  plot('c2',ds,ds.map(d=>calc(D1,d,Q,sel[0]).dP),'#f08a1c','ΔP (Pa)');
+  if(flash===true){const e=$('#res');e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+}
+function plot(id,xs,ys,col,yl){
+  const c=document.getElementById(id),dpr=window.devicePixelRatio||1,w=c.clientWidth||300,h=220;
+  c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  const st=getComputedStyle(document.body),ink=st.color,P={l:48,r:12,t:14,b:34},mx=Math.max(...ys,1e-9);
+  const X=v=>P.l+(v-xs[0])/(xs[xs.length-1]-xs[0]||1)*(w-P.l-P.r),Y=v=>h-P.b-v/mx*(h-P.t-P.b);
+  x.strokeStyle='#8a97ad55';x.fillStyle=ink;x.font='11px sans-serif';
+  for(let i=0;i<=4;i++){const v=mx*i/4,y=Y(v);x.beginPath();x.moveTo(P.l,y);x.lineTo(w-P.r,y);x.stroke();x.fillText(v>=100?v.toFixed(0):v.toFixed(2),4,y+4)}
+  xs.forEach(v=>x.fillText(v,X(v)-8,h-18));x.fillText('D₂ (cm)',w/2-20,h-3);
+  x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();ys.forEach((v,i)=>i?x.lineTo(X(xs[i]),Y(v)):x.moveTo(X(xs[i]),Y(v)));x.stroke();
+  x.fillStyle=col;ys.forEach((v,i)=>{x.beginPath();x.arc(X(xs[i]),Y(v),3.5,0,7);x.fill()});
+}
+/* Navigasi */
+function go(p){$$('section').forEach(s=>s.classList.toggle('on',s.id==p));
+  $$('nav button').forEach(b=>{b.classList.toggle('on',b.dataset.p==p||(p=='belajar'&&b.dataset.p=='belajar'));b.dataset.p=b.dataset.p});
+  $$('nav button').forEach(b=>b.classList.toggle('on',({beranda:'beranda',belajar:'belajar',eksperimen:'eksperimen',komputasi:'komputasi'})[p]==b.dataset.p));
+  if(p=='eksperimen')run();scrollTo(0,0)}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.p));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$$('#etabs button').forEach(b=>b.onclick=()=>{$$('#etabs button').forEach(x=>x.classList.toggle('on',x==b));['t1','t2','t3','t4'].forEach(t=>$('#'+t).hidden=t!=b.dataset.t);run()});
+/* Materi */
+const topics=[
+['Pendahuluan','<p>Venturimeter mengukur debit aliran fluida berdasarkan perubahan kecepatan dan tekanan akibat penyempitan penampang pipa.</p><div class="tip">💡 <b>Inti konsep:</b> penyempitan penampang (A₂ &lt; A₁) membuat kecepatan fluida naik (v₂ &gt; v₁) dan tekanan turun (P₂ &lt; P₁).</div>'],
+['Persamaan kontinuitas','<p>Untuk fluida tak termampatkan, debit di setiap penampang sama.</p><div class="eq">A₁v₁ = A₂v₂ = Q</div><p>Penampang yang menyempit membuat fluida mengalir lebih cepat.</p>'],
+['Persamaan Bernoulli','<p>Energi per satuan volume sepanjang garis arus bersifat tetap pada aliran ideal.</p><div class="eq">P₁ + ½ρv₁² = P₂ + ½ρv₂²</div><p>Dari sini, ΔP = ½ρ(v₂² − v₁²).</p>'],
+['Bilangan Reynolds','<p>Perbandingan gaya inersia dan gaya viskos yang menentukan rezim aliran.</p><div class="eq">Re = ρvD / μ</div><p>Re &lt; 2300 laminar, 2300–4000 transisi, &gt; 4000 turbulen.</p>'],
+['Manometer diferensial','<p>Selisih tinggi cairan manometer (merkuri, ρₘ = 13.600 kg/m³) menunjukkan beda tekanan.</p><div class="eq">ΔP = (ρₘ − ρ) g Δh</div>'],
+['Venturimeter','<p>Debit dihitung dari beda tekanan antara inlet dan throat.</p><div class="eq">Q = A₂ √( 2ΔP / ρ(1 − (A₂/A₁)²) )</div>'],
+['Rangkuman','<p>Penyempitan → kecepatan naik → tekanan turun → Δh pada manometer terbaca. Coba sendiri di <b>Eksperimen</b>.</p>']];
+let ti=0;
+function renderTopic(){
+  $('#topics').innerHTML='<b style="padding:4px 12px">Materi pembelajaran</b>'+topics.map((t,i)=>`<button class="${i==ti?'on':''}" data-i="${i}">${t[0]}</button>`).join('');
+  $('#topicBody').innerHTML=`<h3 style="margin-top:0">${topics[ti][0]}</h3>${topics[ti][1]}<div style="display:flex;justify-content:space-between;margin-top:16px"><button class="btn ghost" style="width:auto;padding:9px 18px" ${ti==0?'disabled':''} id="prev">‹ Sebelumnya</button><button class="btn run" style="width:auto;padding:9px 18px;background:var(--pri)" id="next">${ti==topics.length-1?'Coba eksperimen ›':'Selanjutnya ›'}</button></div>`;
+  $$('#topics button').forEach(b=>b.onclick=()=>{ti=+b.dataset.i;renderTopic()});
+  $('#prev').onclick=()=>{ti--;renderTopic()};$('#next').onclick=()=>{ti==topics.length-1?go('eksperimen'):(ti++,renderTopic())};
+}
+/* Kontrol */
+$('#run').onclick=()=>run(true);['d1','d2','q'].forEach(i=>$('#'+i).oninput=()=>run());
+$('#reset').onclick=()=>{$('#d1').value=4;$('#d2').value=2;$('#q').value=10;fluids=fluids.slice(0,3);fluids.forEach((f,i)=>f.on=i==0);renderFluids();run()};
+$('#addF').onclick=()=>{
+  const n=prompt?null:null;
+  const box=document.createElement('div');box.className='card';box.style.margin='8px 0';
+  box.innerHTML='<label>Nama</label><input id="cn" type="text" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><label>ρ (kg/m³)</label><input id="cr" type="number" value="1000"><label>μ (Pa·s)</label><input id="cm" type="number" value="0.001" step="0.0001"><label>Warna cairan</label><input id="cc" type="color" value="#c9a0ff" style="width:100%;height:36px"><button class="btn run" id="cs">Simpan fluida</button>';
+  $('#addF').after(box);$('#addF').hidden=true;
+  $('#cs').onclick=()=>{const rho=+$('#cr').value,mu=+$('#cm').value;if(!(rho>0&&mu>0)){$('#msg').textContent='Massa jenis dan viskositas harus lebih dari 0.';return}
+    fluids.push({n:$('#cn').value||'Kustom '+(fluids.length-2),rho,mu,c:$('#cc').value,on:true});box.remove();$('#addF').hidden=false;renderFluids();run()};
+};
+addEventListener('resize',()=>{if($('#eksperimen').classList.contains('on'))run()});
+renderFluids();renderTopic();
+</script>
+</body>
+</html>
